@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Sachtextanalyse · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#8a2846;--acc2:#6e1f38;--accSoft:#f8e9ee;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+.cheat td:first-child{width:30%;font-weight:600}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "sachtextanalyse-k12",
+  subject: "Deutsch · Klasse 12",
+  title: "Sachtextanalyse",
+  intro: "Fit fürs Abitur: Einleitung, Textsorten, Argumentation, sprachliche Mittel und Analysesprache – mit Tipps, Erklärungen und Abzeichen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Viel Erfolg beim Üben!",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundbegriffe sicher erkennen",   xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Typische Klausuraufgaben",        xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Abiturniveau – präzise deuten",   xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"einleitung", icon:"🧭", title:"Einleitung & Aufbau", sub:"Basissatz · Gliederung · Schluss",
+      basis:[
+        {type:"choice", q:"Was gehört NICHT in den Basissatz (Einleitungssatz) einer Sachtextanalyse?", options:["Autor/Autorin und Titel","Textsorte, Quelle und Erscheinungsdatum","Deine eigene Meinung zum Thema","Das Thema des Textes"], a:2, hint:"Die Einleitung informiert – sie bewertet noch nicht.", explain:"Eine eigene Bewertung gehört in den Schluss bzw. in eine gesonderte Stellungnahme."},
+        {type:"truefalse", q:"Eine Sachtextanalyse schreibt man im Präsens.", a:true, hint:"Welche Zeitform nutzt man für Analysen und Inhaltsangaben?", explain:"Richtig – Analysen stehen im Präsens, Vorzeitiges im Perfekt."},
+        {type:"gap", q:"Der erste Satz, der Autor, Titel, Textsorte, Quelle und Thema nennt, heißt ___.", a:["Basissatz","Einleitungssatz"], hint:"Er bildet die „Basis“ der Analyse.", explain:"Der Basissatz (Einleitungssatz) bündelt alle Grundinformationen zum Text."},
+        {type:"sort", q:"Bringe die Teile einer Sachtextanalyse in die richtige Reihenfolge.", items:["Einleitung mit Basissatz","Knappe Wiedergabe des Inhalts / Kernthese","Analyse von Aufbau, Argumentation und Sprache","Schluss mit Fazit (ggf. Stellungnahme)"], hint:"Vom Überblick zum Detail – und am Ende das Ergebnis.", explain:"Einleitung → Inhalt/Kernthese → Analyse → Schluss."},
+        {type:"truefalse", q:"In der Inhaltswiedergabe zu Beginn sollte man möglichst viel wörtlich zitieren.", a:false, hint:"Inhaltswiedergabe = kurz und in eigenen Worten.", explain:"Falsch – die Inhaltswiedergabe ist knapp und in eigenen Worten; Zitate gehören in die Analyse."},
+        {type:"choice", q:"Was ist die Kernthese eines Sachtextes?", options:["die zentrale Position, die der Autor vertritt","das erste Beispiel im Text","immer die Überschrift"], a:0, hint:"Worauf will der Autor hinaus?", explain:"Die Kernthese ist die Hauptaussage bzw. Position, die der gesamte Text stützen soll."}
+      ],
+      standard:[
+        {type:"choice", q:"Welcher Basissatz ist am gelungensten?", options:["In dem Kommentar „Schluss mit dem Handyverbot“ von Lena Berg, erschienen am 4. Mai 2024 in der ZEIT, geht es um die Frage, ob Smartphones an Schulen erlaubt sein sollten.","Der Text ist von Lena Berg und handelt von Handys, was ich sehr spannend finde.","Lena Berg sagt, Handys seien gut."], a:0, hint:"Vollständig, sachlich, ohne Wertung.", explain:"Nur der erste Satz nennt Textsorte, Titel, Autorin, Quelle, Datum und Thema – sachlich und ohne eigene Meinung."},
+        {type:"truefalse", q:"Sinnabschnitte mit Zeilenangaben zu bilden, ist ein typischer Schritt, um den Aufbau eines Textes zu erfassen.", a:true, hint:"Wie macht man den Gedankengang sichtbar?", explain:"Richtig – Sinnabschnitte (z. B. Z. 1–8, Z. 9–20 …) zeigen den Gedankengang des Textes."},
+        {type:"gap", q:"Eine Analyse kann linear (Abschnitt für Abschnitt) oder ___ (nach Gesichtspunkten geordnet) aufgebaut sein.", a:["aspektorientiert","aspektgeleitet","aspektbezogen"], hint:"aspekt…", explain:"Aspektorientiert heißt: z. B. erst Argumentation, dann Sprache – quer durch den ganzen Text."},
+        {type:"choice", q:"Was beschreibt den Unterschied zwischen Thema und Kernthese?", options:["Das Thema ist der Gegenstand, die Kernthese die Position des Autors dazu.","Thema und Kernthese sind dasselbe.","Die Kernthese ist immer die Überschrift."], a:0, hint:"„Worum geht es?“ vs. „Was meint der Autor dazu?“", explain:"Thema: z. B. Handys an Schulen. Kernthese: z. B. „Ein generelles Verbot schadet mehr, als es nützt.“"},
+        {type:"sort", q:"Sortiere die Arbeitsschritte VOR dem Schreiben.", items:["Text zweimal lesen und Unklares klären","Schlüsselstellen markieren, Randnotizen machen","Sinnabschnitte bilden und überschreiben","Schreibplan für die Analyse erstellen"], hint:"Erst verstehen, dann ordnen, dann planen.", explain:"Lesen → markieren → gliedern → planen. So schreibst du später zielgerichtet."},
+        {type:"truefalse", q:"Im Schluss fasst man die Ergebnisse zusammen und bewertet z. B. die Wirkung bzw. Überzeugungskraft des Textes.", a:true, hint:"Was ist das Ergebnis deiner Analyse?", explain:"Richtig – der Schluss bündelt die Ergebnisse und beurteilt, wie gut der Text seine Absicht erreicht."}
+      ],
+      profi:[
+        {type:"choice", q:"Welche Überleitung zwischen Inhaltswiedergabe und Analyse ist am besten?", options:["„Nun komme ich zur Sprache.“","„Um seine These zu stützen, verbindet der Autor sachliche Belege mit emotionalisierenden Beispielen, was im Folgenden untersucht wird.“","„Als Nächstes kommt Punkt 3.“"], a:1, hint:"Eine gute Überleitung enthält schon eine Deutungshypothese.", explain:"Sie verknüpft Inhalt und Analyse und formuliert eine Hypothese, die der Hauptteil prüft."},
+        {type:"truefalse", q:"Eine aspektorientierte Analyse eignet sich besonders, wenn der Text dieselben Strategien über viele Abschnitte hinweg wiederholt.", a:true, hint:"Was vermeidet man so?", explain:"Richtig – so vermeidest du Wiederholungen und kannst Strategien gebündelt deuten."},
+        {type:"gap", q:"Am Ende prüft man, wie sehr der Text seine Leser überzeugen kann – also seine ___.", a:["Überzeugungskraft","Wirkung","Wirksamkeit"], hint:"Überzeugungs…", explain:"Die Überzeugungskraft hängt u. a. von Belegen, Argumentationsstruktur und Sprache ab."},
+        {type:"choice", q:"In einer Einleitung steht: „Der Autor will mit seinem Text informieren, appellieren und unterhalten.“ Was ist das Problem?", options:["Der Satz ist zu konkret.","Die Intention ist zu pauschal und nicht auf den Text bezogen.","Intentionen dürfen nie genannt werden."], a:1, hint:"Passt der Satz auf jeden beliebigen Text?", explain:"Die Intention muss textbezogen sein, z. B. „… will die Leser davon überzeugen, dass …“."},
+        {type:"sort", q:"Ordne einen Analyse-Absatz nach dem Dreischritt.", items:["Beobachtung: Der Autor wertet die Gegner ab.","Beleg: Er nennt sie „ewige Bedenkenträger“ (Z. 14).","Deutung: Die Gegenposition soll unglaubwürdig wirken."], hint:"Behaupten → belegen → deuten.", explain:"Jede Analyseaussage braucht Beobachtung, Textbeleg und Deutung der Funktion."},
+        {type:"truefalse", q:"Eine Stellungnahme am Ende kann die Analyse der Argumentation ersetzen.", a:false, hint:"Analyse und Bewertung sind zwei verschiedene Leistungen.", explain:"Falsch – die Stellungnahme baut auf der Analyse auf, ersetzt sie aber nie."}
+      ]},
+    { id:"textsorte", icon:"📰", title:"Textsorten & Intention", sub:"Kommentar · Glosse · Rede · Essay",
+      basis:[
+        {type:"choice", q:"Welche Textsorte gibt vor allem die begründete Meinung eines Journalisten zu einem aktuellen Thema wieder?", options:["Bericht","Kommentar","Nachricht"], a:1, hint:"Meinung statt Information.", explain:"Der Kommentar bezieht begründet Stellung."},
+        {type:"choice", q:"Welche Textsorte ist meist kurz, ironisch-spöttisch und pointiert?", options:["Glosse","Reportage","Protokoll"], a:0, hint:"Oft mit witziger Schlusspointe.", explain:"Die Glosse kommentiert mit Ironie und Zuspitzung."},
+        {type:"truefalse", q:"Eine Nachricht soll vor allem sachlich informieren.", a:true, hint:"Denk an die W-Fragen.", explain:"Richtig – Nachrichten informieren knapp und möglichst neutral."},
+        {type:"gap", q:"Die Absicht, die ein Autor mit seinem Text verfolgt, nennt man ___.", a:["Intention","Wirkungsabsicht","Absicht"], hint:"Fachbegriff, beginnt mit „I“.", explain:"Die Intention: z. B. informieren, überzeugen, zum Handeln auffordern."},
+        {type:"choice", q:"Was ist die Intention eines Appells?", options:["unterhalten","zu einem Handeln auffordern","nur informieren"], a:1, hint:"Lat. appellare = anrufen.", explain:"Ein Appell fordert die Adressaten zu einem bestimmten Verhalten auf."},
+        {type:"truefalse", q:"Eine Rede ist ein Sachtext, der für den mündlichen Vortrag vor Publikum verfasst wurde.", a:true, hint:"Wo wird eine Rede „aufgeführt“?", explain:"Richtig – deshalb spielen Redesituation und Publikumsbezug eine große Rolle."}
+      ],
+      standard:[
+        {type:"choice", q:"Ein Text schildert anschaulich und aus nächster Nähe den Alltag in einer Notaufnahme, mit Zitaten von Beteiligten. Textsorte?", options:["Reportage","Kommentar","Glosse"], a:0, hint:"Der Leser soll „dabei sein“.", explain:"Die Reportage verbindet Fakten mit anschaulichem, szenischem Erzählen."},
+        {type:"choice", q:"Welche Textsorte umkreist ein Thema eher offen, subjektiv und gedanklich experimentierend – ohne zwingend ein festes Ergebnis?", options:["Essay","Nachricht","Bericht"], a:0, hint:"Frz. essayer = versuchen.", explain:"Der Essay ist ein „Gedankenversuch“ mit persönlichem Stil."},
+        {type:"truefalse", q:"Bei einer Nachricht stehen die wichtigsten W-Fragen meist schon am Anfang.", a:true, hint:"Prinzip der umgekehrten Pyramide.", explain:"Richtig – das Wichtigste zuerst, Details folgen."},
+        {type:"gap", q:"Texte wie Kommentar oder Glosse zählen zu den ___ Textsorten.", a:["meinungsbildenden","meinungsäußernden","meinungsbetonten","argumentativen"], hint:"meinungs…", explain:"Meinungsbildende/-betonte Textsorten wollen eine Position vermitteln."},
+        {type:"choice", q:"Woran erkennt man am ehesten einen Kommentar?", options:["wertende Sprache und eine klare, begründete Position","ausschließlich Zahlen und Fakten","Dialoge zwischen Figuren"], a:0, hint:"Was unterscheidet ihn vom Bericht?", explain:"Ein Kommentar bewertet und begründet – oft mit Ich- oder Wir-Perspektive."},
+        {type:"sort", q:"Sortiere von eher informierend zu eher meinungsbetont.", items:["Nachricht","Bericht","Kommentar","Glosse"], hint:"Die Glosse ist am stärksten zugespitzt.", explain:"Nachricht und Bericht informieren; der Kommentar bezieht Stellung; die Glosse spitzt die Meinung ironisch zu."}
+      ],
+      profi:[
+        {type:"choice", q:"Eine politische Rede im Bundestag zielt vor allem darauf, …", options:["Zustimmung zu gewinnen und sich von Gegenpositionen abzugrenzen","ein neutrales Protokoll der Sitzung zu liefern","rein sachlich ohne Wertung zu informieren"], a:0, hint:"Wer hört zu – und was soll passieren?", explain:"Politische Reden sind überzeugend-appellativ und richten sich oft an mehrere Adressaten (Parlament, Öffentlichkeit)."},
+        {type:"truefalse", q:"Ein Leitartikel ist ein Kommentar, der die Linie der Redaktion vertritt und meist prominent platziert ist.", a:true, hint:"„Leit…“ – er gibt die Richtung vor.", explain:"Richtig – der Leitartikel ist die zentrale Meinungsäußerung einer Zeitung."},
+        {type:"gap", q:"Bei Reden analysiert man Redner, Publikum und die ___ (Ort, Zeit, Anlass).", a:["Redesituation","Situation","Kommunikationssituation"], hint:"Rede…", explain:"Die Redesituation erklärt viele sprachliche Entscheidungen des Redners."},
+        {type:"choice", q:"Ein Text wirkt sachlich, wählt aber nur Fakten aus, die eine Seite stützen. Wie beschreibt man das präzise?", options:["Der Text ist neutral.","Der Text hat eine verdeckt appellative Intention (einseitige Faktenauswahl).","Der Text ist eine Glosse."], a:1, hint:"Auch Auswahl ist eine Wertung.", explain:"Selektive Belege lenken die Leser – die Intention ist überzeugend, nicht nur informierend."},
+        {type:"truefalse", q:"Die Intention eines Textes lässt sich zuverlässig allein aus der Überschrift ablesen.", a:false, hint:"Überschriften können auch provozieren oder täuschen.", explain:"Falsch – die Intention ergibt sich aus dem ganzen Text: Argumentation, Sprache, Aufbau."},
+        {type:"choice", q:"Welcher Satz formuliert die Intention am präzisesten?", options:["Der Autor will, dass man nachdenkt.","Der Autor möchte die Leserschaft davon überzeugen, dass ein Tempolimit überfällig ist, und sie zur Unterstützung der Forderung bewegen.","Der Text ist gut geschrieben."], a:1, hint:"Konkret: Wen? Wovon? Wozu?", explain:"Eine gute Intentionsangabe nennt Adressaten, Position und angestrebte Wirkung."}
+      ]},
+    { id:"argumentation", icon:"🧩", title:"Argumentation", sub:"These · Argument · Beleg · Strategien",
+      basis:[
+        {type:"gap", q:"Eine Behauptung, die begründet werden muss, heißt ___.", a:["These","Behauptung"], hint:"Fünf Buchstaben.", explain:"Die These ist die zu begründende Behauptung."},
+        {type:"sort", q:"Bringe die Bausteine eines vollständigen Arguments in die Reihenfolge.", items:["These","Argument (Begründung)","Beleg / Beispiel"], hint:"Behaupten → begründen → veranschaulichen.", explain:"These – Argument – Beleg/Beispiel."},
+        {type:"choice", q:"„Schulen sollten später beginnen, weil Jugendliche morgens nachweislich schlechter lernen.“ – Welcher Teil ist die Begründung?", options:["Schulen sollten später beginnen","weil Jugendliche morgens nachweislich schlechter lernen","Jugendliche"], a:1, hint:"Achte auf die Konjunktion.", explain:"„weil …“ leitet die Begründung (das Argument) ein."},
+        {type:"truefalse", q:"Ein Beispiel ersetzt immer eine Begründung.", a:false, hint:"Was leistet ein Beispiel?", explain:"Falsch – Beispiele veranschaulichen, die eigentliche Begründung liefert das Argument."},
+        {type:"choice", q:"Was ist ein Faktenargument?", options:["eine Begründung mit überprüfbaren Zahlen oder Tatsachen","eine persönliche Erfahrung","ein Verweis auf eine Expertin"], a:0, hint:"Fakten = nachprüfbar.", explain:"Faktenargumente stützen sich auf Statistiken, Daten, Tatsachen."},
+        {type:"choice", q:"„Der Präsident der Ärztekammer warnt ausdrücklich davor …“ – Welcher Argumenttyp?", options:["Autoritätsargument","Erfahrungsargument","Analogieargument"], a:0, hint:"Wer spricht hier?", explain:"Der Verweis auf eine anerkannte Person/Institution ist ein Autoritätsargument."}
+      ],
+      standard:[
+        {type:"choice", q:"„Jeder kennt das: Nach einer kurzen Nacht kann man sich kaum konzentrieren.“ – Argumenttyp?", options:["Erfahrungsargument","Faktenargument","Autoritätsargument"], a:0, hint:"„Jeder kennt das …“", explain:"Es beruft sich auf allgemeine Lebenserfahrung."},
+        {type:"choice", q:"„Die Würde des Menschen ist unantastbar – deshalb darf …“ – Argumenttyp?", options:["normatives Argument","Faktenargument","Analogieargument"], a:0, hint:"Es geht um Werte und Normen.", explain:"Normative Argumente berufen sich auf allgemein anerkannte Werte, Gesetze oder Normen."},
+        {type:"choice", q:"„So wie man niemandem ohne Führerschein ein Auto überlässt, sollte man …“ – Argumenttyp?", options:["Analogieargument","Autoritätsargument","Faktenargument"], a:0, hint:"Ein Vergleich mit einem anderen Bereich.", explain:"Das Analogieargument überträgt eine akzeptierte Regel auf einen vergleichbaren Fall."},
+        {type:"gap", q:"Gesteht der Autor ein Gegenargument erst zu, um dann zu widersprechen, nennt man das ___.", a:["Konzession","Zugeständnis"], hint:"Typisch: „Zwar …, aber …“", explain:"Die Konzession lässt den Autor fair wirken und stärkt seine eigene Position."},
+        {type:"truefalse", q:"In der Argumentationslehre bezeichnet die Antithese die Gegenposition zur These.", a:true, hint:"anti = gegen.", explain:"Richtig – These und Antithese stehen sich gegenüber (z. B. in der dialektischen Erörterung)."},
+        {type:"sort", q:"Ordne die Bausteine einer konzessiven Argumentation.", items:["Zwar wird eingewandt, dass ein Tempolimit die Freiheit einschränkt.","Dieses Argument greift jedoch zu kurz,","denn es ließen sich jährlich zahlreiche Unfalltote vermeiden."], hint:"Zugeständnis → Einschränkung → eigene Begründung.", explain:"Zwar (Einwand) – jedoch (Widerspruch) – denn (eigenes Argument)."}
+      ],
+      profi:[
+        {type:"choice", q:"Ein Autor gibt die Gegenposition verkürzt und überzeichnet wieder, um sie dann leicht zu widerlegen. Wie heißt diese Strategie?", options:["Strohmann-Argument","Konzession","Analogieschluss"], a:0, hint:"Man kämpft gegen eine Puppe statt gegen den echten Gegner.", explain:"Beim Strohmann-Argument wird eine verzerrte Version der Gegenposition widerlegt – ein Scheinargument."},
+        {type:"choice", q:"Ein Text nennt zuerst alle Gegenargumente und danach alle eigenen Argumente. Wie heißt diese Gliederung?", options:["Sanduhr-Prinzip (Block-Prinzip)","Ping-Pong-Prinzip","Reißverschluss-Prinzip"], a:0, hint:"Erst die eine Hälfte, dann die andere.", explain:"Sanduhr/Block: Contra-Block, dann Pro-Block. Ping-Pong/Reißverschluss: Pro und Contra wechseln sich ab."},
+        {type:"truefalse", q:"Ein Scheinargument wirkt begründend, stützt die These aber logisch nicht – z. B. „Das haben wir schon immer so gemacht.“", a:true, hint:"Ist Tradition ein Beweis?", explain:"Richtig – solche Argumente (Tradition, Mehrheit, Angriff auf die Person …) überzeugen nur scheinbar."},
+        {type:"gap", q:"Wird eine Gegenposition gezielt entkräftet, spricht man von einer ___.", a:["Widerlegung","Entkräftung","Refutatio"], hint:"wider… = gegen", explain:"Die Widerlegung zeigt, warum ein Gegenargument nicht trägt."},
+        {type:"choice", q:"„Wer gegen dieses Projekt ist, ist gegen den Fortschritt.“ – Was liegt vor?", options:["falsches Dilemma (unzulässige Entweder-oder-Verknüpfung)","Faktenargument","Konzession"], a:0, hint:"Gibt es wirklich nur zwei Möglichkeiten?", explain:"Das falsche Dilemma blendet Zwischenpositionen aus und drängt die Leser in eine Ecke."},
+        {type:"sort", q:"Baue einen Analysesatz zur Argumentation richtig zusammen.", items:["Seine These stützt der Autor zunächst","mit einem Faktenargument (Z. 12–15),","das er durch ein anschauliches Beispiel ergänzt (Z. 16 f.),","bevor er einen möglichen Einwand konzessiv aufgreift (Z. 20 ff.)."], hint:"Folge dem Gang des Textes.", explain:"Gute Analysesätze zeigen die Abfolge der Strategien – immer mit Zeilenangaben."}
+      ]},
+    { id:"sprache", icon:"✒️", title:"Sprachliche Mittel", sub:"Erkennen · Wirkung · Funktion",
+      basis:[
+        {type:"choice", q:"„Wollen wir wirklich tatenlos zusehen?“", options:["rhetorische Frage","Metapher","Alliteration"], a:0, hint:"Erwartet der Sprecher eine Antwort?", explain:"Rhetorische Fragen legen die Antwort nahe und lenken die Zustimmung."},
+        {type:"choice", q:"„Wir müssen handeln. Wir müssen mutig sein. Wir müssen jetzt beginnen.“", options:["Anapher","Ellipse","Euphemismus"], a:0, hint:"Achte auf die Satzanfänge.", explain:"Anapher = Wiederholung am Satz-/Versanfang; sie wirkt eindringlich."},
+        {type:"choice", q:"„eine Flut von Informationen“", options:["Metapher","Anapher","Klimax"], a:0, hint:"Informationen sind kein Wasser …", explain:"Metapher: bildhafte Übertragung – hier wirkt die Menge bedrohlich und unkontrollierbar."},
+        {type:"truefalse", q:"Eine Hyperbel ist eine starke Übertreibung, z. B. „Das habe ich dir schon tausendmal gesagt.“", a:true, hint:"hyper = über.", explain:"Richtig – Hyperbeln verstärken und dramatisieren."},
+        {type:"gap", q:"Die Gegenüberstellung von Gegensätzen („Arm und Reich“) heißt ___.", a:["Antithese","Antithetik"], hint:"anti = gegen.", explain:"Die Antithese macht Gegensätze scharf sichtbar."},
+        {type:"choice", q:"Welche Funktion hat eine rhetorische Frage meistens?", options:["die Leser einbeziehen und ihre Zustimmung lenken","eine echte Information erfragen","den Text kürzer machen"], a:0, hint:"Die Antwort ist schon „mitgedacht“.", explain:"Sie aktiviert die Leser und suggeriert eine selbstverständliche Antwort."}
+      ],
+      standard:[
+        {type:"choice", q:"„Erst schwieg sie, dann sprach sie, schließlich schrie sie.“", options:["Klimax","Antiklimax","Chiasmus"], a:0, hint:"Es wird immer stärker.", explain:"Klimax = Steigerung; sie baut Spannung und Dringlichkeit auf."},
+        {type:"choice", q:"„Kollateralschaden“ statt „getötete Zivilisten“", options:["Euphemismus","Hyperbel","Neologismus"], a:0, hint:"Etwas Schlimmes klingt harmloser.", explain:"Euphemismus = Beschönigung; er verschleiert oder verharmlost."},
+        {type:"choice", q:"„Na, das ist ja eine tolle Idee!“ (gemeint: eine schlechte Idee)", options:["Ironie","Personifikation","Parallelismus"], a:0, hint:"Gemeint ist das Gegenteil.", explain:"Ironie sagt das Gegenteil des Gemeinten – oft, um Kritik zuzuspitzen."},
+        {type:"gap", q:"Ein neu gebildetes Wort wie „Klimakleber“ nennt man ___.", a:["Neologismus","Wortneuschöpfung"], hint:"neo = neu, logos = Wort.", explain:"Neologismen wirken aktuell, oft auch wertend oder zuspitzend."},
+        {type:"truefalse", q:"Das inklusive „Wir“ in einer Rede soll Nähe und Gemeinschaft zwischen Redner und Publikum herstellen.", a:true, hint:"Wer ist mit „wir“ gemeint?", explain:"Richtig – der Redner stellt sich auf eine Stufe mit dem Publikum und vereinnahmt es zugleich."},
+        {type:"choice", q:"„Der Markt reagiert nervös.“", options:["Personifikation","Euphemismus","Ellipse"], a:0, hint:"Kann ein Markt nervös sein?", explain:"Personifikation: Nichtmenschliches erhält menschliche Eigenschaften – Abstraktes wird anschaulich."}
+      ],
+      profi:[
+        {type:"choice", q:"„Wir leben nicht, um zu essen, wir essen, um zu leben.“", options:["Chiasmus","Anapher","Pleonasmus"], a:0, hint:"Die Glieder werden über Kreuz gestellt (A-B / B-A).", explain:"Chiasmus: Überkreuzstellung – er hebt den Gegensatz pointiert hervor."},
+        {type:"choice", q:"Welche Deutung einer auffälligen Häufung von Fachbegriffen und Statistiken ist am präzisesten?", options:["Der Autor demonstriert Kompetenz und lässt seine Position als sachlich abgesichert erscheinen.","Der Text ist schwer zu lesen.","Das ist eine Metapher."], a:0, hint:"Welche Funktion hat die Fachsprache für die Überzeugung?", explain:"Fachsprache und Zahlen erhöhen die Glaubwürdigkeit (Ethos/Logos)."},
+        {type:"truefalse", q:"Es genügt, ein Stilmittel korrekt zu benennen – die Funktion muss nicht erklärt werden.", a:false, hint:"Benennen ist nur der erste Schritt.", explain:"Falsch – entscheidend ist die Deutung: Welche Wirkung hat das Mittel, und wie stützt es die Intention?"},
+        {type:"gap", q:"Wortwahl, die positive oder negative Gefühle mittransportiert (z. B. „Spekulant“ statt „Investor“), nennt man ___ Sprache.", a:["wertende","konnotative","emotionalisierende","emotionale"], hint:"Sie bewertet „nebenbei“.", explain:"Wertende/konnotative Wortwahl beeinflusst die Leser, ohne offen zu argumentieren."},
+        {type:"choice", q:"„Die Kostenlawine rollt unaufhaltsam auf uns zu.“ – Welche Analyse ist am treffendsten?", options:["Metapher aus dem Bildfeld der Naturgewalt: Die Entwicklung wirkt bedrohlich und unaufhaltsam, das erzeugt Handlungsdruck.","Alliteration, die den Klang betont.","Ironie, die das Thema verharmlost."], a:0, hint:"Was assoziiert man mit einer Lawine?", explain:"Die Bildlichkeit dramatisiert und soll Dringlichkeit erzeugen."},
+        {type:"sort", q:"Bringe die Analyse eines Stilmittels in die richtige Reihenfolge.", items:["Textstelle zitieren (mit Zeilenangabe)","Stilmittel benennen","Wirkung auf die Leser beschreiben","Funktion für die Intention deuten"], hint:"Vom Beleg zur Deutung.", explain:"Zitat → Fachbegriff → Wirkung → Funktion. So wird aus „Stilmittel-Jagd“ echte Analyse."}
+      ]},
+    { id:"formulieren", icon:"📝", title:"Analysesprache", sub:"Zitieren · Redewiedergabe · Verben",
+      basis:[
+        {type:"choice", q:"Welche Variante zitiert korrekt?", options:["Der Autor spricht von einer „historischen Chance“ (Z. 5).","Der Autor spricht von einer historischen Chance, ungefähr in Zeile fünf.","Der Autor spricht irgendwo von einer Chance."], a:0, hint:"Anführungszeichen + Zeilenangabe.", explain:"Wörtliche Zitate stehen in Anführungszeichen, die Zeilenangabe in Klammern dahinter."},
+        {type:"gap", q:"Die indirekte Rede steht im Deutschen grundsätzlich im Konjunktiv ___.", a:["I","1","eins"], hint:"Römische Zahl.", explain:"Konjunktiv I (z. B. „er sei“, „sie habe“) – Konjunktiv II nur als Ersatzform."},
+        {type:"choice", q:"„Der Autor behauptet, das Gesetz ___ überfällig.“", options:["sei","ist","wäre"], a:0, hint:"Konjunktiv I von „sein“.", explain:"„sei“ ist Konjunktiv I und kennzeichnet die Aussage als wiedergegeben."},
+        {type:"truefalse", q:"Statt immer „sagt“ sollte man präzise Verben verwenden, z. B. „kritisiert“, „fordert“, „räumt ein“.", a:true, hint:"Verben zeigen, WAS der Autor tut.", explain:"Richtig – präzise Verben machen deine Analyse genauer und stilistisch besser."},
+        {type:"choice", q:"Welches Verb passt, wenn der Autor einem Gegenargument teilweise zustimmt?", options:["einräumen","fordern","behaupten"], a:0, hint:"Er „räumt“ etwas zu.", explain:"„einräumen“ (oder „zugestehen“) beschreibt eine Konzession."},
+        {type:"truefalse", q:"„Z. 12 f.“ bedeutet: Zeile 12 und die folgende Zeile.", a:true, hint:"f. = folgende.", explain:"Richtig – „f.“ = eine folgende Zeile, „ff.“ = mehrere folgende. Genauer ist oft „Z. 12–15“."}
+      ],
+      standard:[
+        {type:"choice", q:"„Die Autorin meint, dass Schulen mehr Geld ___.“ (indirekte Rede)", options:["bräuchten","brauchen","brauche"], a:0, hint:"Konjunktiv I „sie brauchen“ klingt wie der Indikativ …", explain:"Ist Konjunktiv I = Indikativ (brauchen), weicht man auf den Konjunktiv II aus: „bräuchten“ (oder „benötigten“)."},
+        {type:"choice", q:"Wie kennzeichnet man eine Auslassung in einem Zitat?", options:["[…]","gar nicht","mit einem Sternchen *"], a:0, hint:"Eckige Klammern.", explain:"Auslassungen werden mit […] markiert, damit das Zitat korrekt bleibt."},
+        {type:"truefalse", q:"Eine Sachtextanalyse steht im Präsens – auch wenn der Text vor vielen Jahren erschienen ist.", a:true, hint:"Der Text „spricht“ immer in der Gegenwart.", explain:"Richtig – man analysiert im Präsens."},
+        {type:"gap", q:"Gibt man Aussagen in eigenen Worten wieder, statt wörtlich zu zitieren, ___ man.", a:["paraphrasiert","umschreibt"], hint:"Fremdwort mit „para…“", explain:"Paraphrasieren = sinngemäß in eigenen Worten wiedergeben (Zeilenangabe trotzdem nennen!)."},
+        {type:"choice", q:"Welcher Satz ist sachlich-analytisch formuliert?", options:["Der Autor übertreibt total und nervt.","Die Hyperbel „Milliardengrab“ (Z. 8) dramatisiert die Kosten und soll Empörung hervorrufen.","Ich finde das Wort „Milliardengrab“ cool."], a:1, hint:"Fachbegriff + Beleg + Funktion.", explain:"Analysesprache ist sachlich, nutzt Fachbegriffe und deutet die Funktion."},
+        {type:"sort", q:"Baue einen korrekten Analysesatz.", items:["Mit der rhetorischen Frage","„Wer will das noch bezahlen?“ (Z. 23)","bezieht der Autor die Leser ein","und lenkt sie zu seiner Position."], hint:"Mittel → Beleg → Wirkung → Funktion.", explain:"So verbindet ein Satz Stilmittel, Zitat, Wirkung und Funktion."}
+      ],
+      profi:[
+        {type:"choice", q:"Welches Verb signalisiert, dass der Autor eine Aussage NICHT belegt?", options:["unterstellt","weist nach","belegt"], a:0, hint:"Welches Verb klingt kritisch-distanziert?", explain:"„unterstellen“ zeigt, dass eine Behauptung ohne Beleg aufgestellt wird."},
+        {type:"choice", q:"Wie passt man ein Zitat grammatisch korrekt an deinen Satz an?", options:["Änderungen in eckigen Klammern kennzeichnen, z. B. „[ihre] Versprechen“ (Z. 9)","Das Zitat einfach umschreiben, aber in Anführungszeichen lassen","Den Grammatikfehler im Satz stehen lassen"], a:0, hint:"Jede Änderung muss sichtbar sein.", explain:"Eckige Klammern zeigen Anpassungen; der Wortlaut des Originals bleibt erkennbar."},
+        {type:"gap", q:"„Die Kritiker haben recht“, schreibt der Autor. → Der Autor schreibt, die Kritiker ___ recht.", a:["hätten"], hint:"Konjunktiv I „haben“ = Indikativ → Ersatzform.", explain:"„sie haben“ ist im Konjunktiv I nicht vom Indikativ zu unterscheiden, daher Konjunktiv II: „hätten“."},
+        {type:"truefalse", q:"Der Konjunktiv II wird in der indirekten Rede als Ersatz verwendet, wenn der Konjunktiv I mit dem Indikativ übereinstimmt.", a:true, hint:"Denk an „hätten“ und „bräuchten“.", explain:"Richtig – so bleibt die indirekte Rede erkennbar."},
+        {type:"choice", q:"Welcher Schlusssatz eignet sich am besten für eine Analyse?", options:["Insgesamt vermittelt der Autor seine Forderung durch die Verbindung von Faktenargumenten und emotionalisierender Bildsprache eindringlich; die einseitige Auswahl der Belege schmälert jedoch die Überzeugungskraft.","Zusammenfassend kann man sagen, dass das ein Text war.","Ich bin auch dafür."], a:0, hint:"Ergebnis + Urteil über die Wirkung.", explain:"Ein guter Schluss bündelt die Analyseergebnisse und beurteilt die Überzeugungskraft begründet."},
+        {type:"sort", q:"Ordne die Zeilenangaben von der kürzesten zur längsten Spanne.", items:["Z. 7","Z. 7 f.","Z. 7–12"], hint:"f. = eine folgende Zeile.", explain:"Z. 7 = eine Zeile, Z. 7 f. = zwei Zeilen, Z. 7–12 = sechs Zeilen."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Aufbau der Sachtextanalyse", rows:[
+      ["Einleitung","Basissatz: Textsorte, Titel, Autor/in, Quelle, Datum, Thema – ggf. Kernthese und Intention"],
+      ["Hauptteil 1","Inhalt knapp in eigenen Worten, Gliederung in Sinnabschnitte (mit Zeilen)"],
+      ["Hauptteil 2","Analyse: Aufbau · Argumentation · Sprache – immer Beobachtung → Beleg → Deutung"],
+      ["Schluss","Ergebnisse bündeln, Wirkung/Überzeugungskraft beurteilen, ggf. Stellungnahme"]]},
+    {title:"Textsorten", rows:[
+      ["Nachricht / Bericht","informieren, sachlich, W-Fragen"],
+      ["Kommentar / Leitartikel","begründete Meinung, wertende Sprache"],
+      ["Glosse","kurz, ironisch, pointiert"],
+      ["Reportage","anschaulich, nah dran, mit Zitaten und Szenen"],
+      ["Essay","offener Gedankenversuch, subjektiver Stil"],
+      ["Rede","mündlich, Publikumsbezug, Redesituation beachten"]]},
+    {title:"Argumentation", rows:[
+      ["Argument-Baustein","These → Argument (Begründung) → Beleg/Beispiel"],
+      ["Argumenttypen","Fakten · Autorität · normativ (Werte) · Erfahrung · Analogie"],
+      ["Strategien","Konzession („zwar … aber“) · Widerlegung · Sanduhr- vs. Ping-Pong-Prinzip"],
+      ["Scheinargumente","Strohmann · falsches Dilemma · „war schon immer so“ · Mehrheit"]]},
+    {title:"Sprachliche Mittel & typische Funktion", rows:[
+      ["rhetorische Frage","Leser einbeziehen, Zustimmung lenken"],
+      ["Anapher / Parallelismus","Eindringlichkeit, Merkbarkeit"],
+      ["Metapher / Personifikation","Veranschaulichung, emotionale Färbung"],
+      ["Hyperbel / Klimax","Dramatisierung, Steigerung, Dringlichkeit"],
+      ["Antithese / Chiasmus","Gegensätze zuspitzen"],
+      ["Ironie","Kritik, Distanzierung, Bloßstellung"],
+      ["Euphemismus","Beschönigung, Verschleierung"],
+      ["inklusives „Wir“","Gemeinschaft, Vereinnahmung"],
+      ["wertende Wortwahl","Leserlenkung ohne offenes Argument"]]},
+    {title:"Analysesprache", rows:[
+      ["Zeitform","Präsens"],
+      ["Zitat","„…“ (Z. 5) · Auslassung […] · Anpassung [ihre]"],
+      ["Zeilen","Z. 7 · Z. 7 f. · Z. 7 ff. · Z. 7–12"],
+      ["Indirekte Rede","Konjunktiv I (er sei, sie habe) – Ersatz Konjunktiv II (sie hätten, bräuchten)"],
+      ["Präzise Verben","behaupten · fordern · kritisieren · einräumen · widerlegen · unterstellen · veranschaulichen"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Lies die Aufgabe noch einmal genau.","Kein Problem – genau dafür übst du hier.","Nicht ganz. Du schaffst das!","Noch nicht – ein Blick in den Spickzettel hilft."],
+  rightMsgs: ["Richtig! 🎉","Stark analysiert! 💪","Genau so! ✅","Abiturreif! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Leser:in","Markierer:in","Gliederer:in","Analytiker:in","Rhetorik-Profi","Textkenner:in","Abitur-Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#8a2846","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>

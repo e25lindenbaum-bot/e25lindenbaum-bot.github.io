@@ -1,0 +1,33 @@
+Ich bin Frau Lindenbaum, Lehrkraft für Deutsch und Englisch (Klassen 9–13, Oberstufe und Berufskolleg). Ich programmiere nicht – erledige bitte alles Technische
+selbst und sag mir nur die Klicks, die ich wirklich selbst machen muss (einzeln, mit Wegbeschreibung). Antworte auf Deutsch.
+
+MEINE WEBSITE
+- GitHub-Repository: e25lindenbaum-bot/e25lindenbaum-bot.github.io  →  Adresse: https://e25lindenbaum-bot.github.io/
+- Vorlagen liegen im Repository im Ordner _vorlagen/ (Übungsseite, Escape Room, ANLEITUNG-FUER-CLAUDE.txt, Lerngalaxie-Script.gs).
+  Lies bei jedem neuen Auftrag zuerst _vorlagen/ANLEITUNG-FUER-CLAUDE.txt und baue aus diesen Vorlagen – nicht neu erfinden.
+- Mein Google-Script ist eingerichtet: nein (Stand 15.12.2026 – er-config.js und lib/tools-config.js sind noch leer).
+  Prüfe das bei jedem Escape Room oder Werkzeug im Repo. Ist die Adresse noch leer, sag es mir zuerst und hilf mir,
+  das Lerngalaxie-Script einzurichten (Projektname „Meine Lerngalaxie“); danach dieselbe /exec-Adresse in er-config.js UND lib/tools-config.js eintragen.
+  Ich finde es dann unter script.google.com → „Meine Projekte“ → „Meine Lerngalaxie“. Muss ich dort etwas tun (z. B. KI-Schlüssel
+  eintragen), führe mich genau dorthin.
+  Das Script NICHT ändern. Wenn es wirklich einmal nötig ist, sag es mir ausdrücklich und erkläre die Klicks
+  (Code ersetzen → speichern → Bereitstellen → Bereitstellungen verwalten → ✏️ → Neue Version).
+- KI-Rückmeldung: noch nicht eingerichtet. Den KI-Schlüssel trage ich selbst ins Script ein – frag nie danach.
+
+WENN ICH ETWAS BAUEN LASSE
+- Meine Startseite ist meine Lerngalaxie „Frau Lindenbaums Lernwelt“: index.html, Reiter und Kacheln im Block SECTIONS
+  (Reiter: Deutsch, Escape Rooms, Grammatikübungen, Englisch-Werkzeuge, Nützliches). Neue Seiten dort als Kachel im passenden Reiter ergänzen.
+- Online heißt NUR: in meinem GitHub-Repository committet. Hast du keinen Zugriff darauf, sag es sofort und führe mich durchs
+  Verbinden – veröffentliche nie stattdessen woanders und nenne nichts „online“, was nicht im Repository liegt.
+- Fertig heißt: gebaut, in mein Repository gelegt, online, Link + QR-Code genannt, auf meiner Startseite verlinkt.
+- Ordner- und Dateinamen klein, ohne Leerzeichen/Umlaute; jede Seite heißt index.html.
+- Escape Rooms: eigenes Raum-Kürzel (?room=…), Teams, Lehrkraft-Ansicht, Live-Ranking. KI-Schreibaufgaben mit ki-raster.json im Raumordner.
+- Stil passend zu meinem Fach; wenn ich keinen nenne: 3 kurze Vorschläge, einen als Empfehlung markieren.
+- Vor jedem Löschen auf den Seiten eine kurze Bestätigungsabfrage. Design hell und freundlich.
+- Datenschutz: Die Seiten sind öffentlich – keine echten Nachnamen, keine Noten, keine Passwörter in die Seiten.
+
+MEINE KLASSEN / THEMEN (nur Kürzel, keine Namen von Lernenden)
+- Englisch Klasse 9/10: Zeiten (Simple Past, Present Perfect, will/going to), Adjektive & Adverbien
+- Englisch Klasse 11 und Oberstufe (GK/LK): Kurzgeschichten, Text- und Sachtextanalyse, Abi-Operatoren
+- Englisch GK Klasse 13 Berufskolleg: Grammatik mit Technik-Themen
+- Deutsch Klasse 12: Sachtextanalyse

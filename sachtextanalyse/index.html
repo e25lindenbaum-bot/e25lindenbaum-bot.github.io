@@ -29,6 +29,7 @@ h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
 .appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
 .brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.backLink{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;border:1px solid var(--line2);background:var(--card);text-decoration:none;color:var(--ink);font-weight:800;flex:none}
 .brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
 .hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
@@ -110,9 +111,10 @@ footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
 </style>
 </head>
 <body>
+<script src="/warp-in.js?v=5"></script>
 
 <header class="appbar"><div class="wrap appbarIn">
-  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <a class="backLink" href="/#deutsch" title="Zurück zur Übersicht">←</a><div class="brand" id="brand">Übungsseite<small></small></div>
   <div class="hud">
     <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
     <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
